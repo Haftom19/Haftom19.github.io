@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haftom | Embedded systems, computer vision and ML</title>
+<meta name="description" content="Portfolio of Haftom: pedestrian detection and tracking, edge inference benchmarks, and Linux PTP time-sync tooling.">
+<meta property="og:title" content="Haftom | Embedded systems, computer vision and ML">
+<meta property="og:description" content="Embedded systems engineer: computer vision, ML, Edge AI and Linux time synchronisation. Projects, results and code.">
+<meta property="og:type" content="website">
+<!-- Add a 1200x630 preview image so links look good on LinkedIn:
+<meta property="og:image" content="https://Haftom19.github.io/preview.png"> -->
+<meta name="theme-color" content="#0E2B27">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><rect width=%27100%27 height=%27100%27 rx=%2718%27 fill=%27%230E2B27%27/><circle cx=%2750%27 cy=%2750%27 r=%2714%27 fill=%27%23D6A84E%27/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --board:#0E2B27;      /* solder mask */
+  --board-2:#0A211E;    /* recessed panels */
+  --line:#24473F;       /* fine traces */
+  --ink:#E8EFE7;        /* silkscreen */
+  --mute:#92ABA2;
+  --gold:#D6A84E;       /* exposed gold pads */
+  --sig:#63D9C8;        /* signal */
+  --lilac:#A99BEA;
+  --rose:#E58A8A;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--board);color:var(--ink);font:400 1rem/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;margin:0;font-weight:700;letter-spacing:-.02em}
+h1{font-size:clamp(2.5rem,5.6vw,4.3rem);line-height:1.04}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15}
+h3{font-size:1.25rem;line-height:1.25}
+p{margin:0 0 1em;max-width:62ch}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.muted{color:var(--mute)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--sig);outline-offset:3px;border-radius:2px}
+
+/* nav */
+.nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;flex-wrap:wrap}
+.nav .brand{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:1.15rem;text-decoration:none}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none;color:var(--mute);font-size:.95rem}
+.nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center;padding:56px 0 72px}
+.hero p.lead{font-size:1.15rem;color:#CBD9D1;margin-top:22px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-block;padding:11px 18px;border:1px solid var(--line);border-radius:3px;text-decoration:none;font-weight:600;font-size:.95rem;background:transparent;color:var(--ink);transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--mute)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1B1606}
+.btn.primary:hover{background:#E2B85F}
+.scene{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--board-2)}
+.scene canvas{display:block;width:100%;aspect-ratio:4/3}
+.hero-metrics{margin:18px 0 0}
+
+/* sections */
+section{padding:72px 0;border-top:1px solid var(--line)}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.sec-head p{margin:8px 0 0;color:var(--mute)}
+
+/* filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:.9rem;font-weight:500;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--mute));display:inline-block}
+.chip:hover{border-color:var(--mute)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#0E2B27;border-color:var(--ink)}
+
+/* projects */
+.project{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;padding:32px 0;border-top:1px solid var(--line)}
+.project:first-child{border-top:0;padding-top:0}
+.media{position:relative;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--board-2);aspect-ratio:16/10}
+.media canvas,.media video{display:block;width:100%;height:100%;object-fit:cover}
+.media video{position:absolute;inset:0;opacity:0;transition:opacity .3s;background:var(--board-2)}
+.lane{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--mute);margin-bottom:8px}
+.lane i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.project h3{margin-bottom:14px}
+.project dl{margin:0 0 14px}
+.project dt{font-weight:600;font-size:.9rem;color:var(--mute);margin-top:10px}
+.project dd{margin:2px 0 0;max-width:56ch}
+.metrics{display:flex;gap:28px;margin:18px 0 14px;flex-wrap:wrap}
+.metrics div{min-width:90px}
+.metrics b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.9rem;line-height:1.1;color:var(--gold);font-variant-numeric:tabular-nums}
+.metrics span{font-size:.85rem;color:var(--mute)}
+.pnote{font-size:.88rem;color:var(--mute);margin:0 0 14px;max-width:56ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 14px;list-style:none}
+.tags li{font-size:.82rem;color:#CBD9D1;border:1px solid var(--line);border-radius:3px;padding:2px 8px}
+.plinks{display:flex;gap:18px}
+.plinks a{font-weight:600;font-size:.95rem;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--gold)}
+
+/* precision chart */
+.prec{background:var(--board-2);border:1px solid var(--line);border-radius:4px;padding:28px}
+.prec .filters{margin:18px 0 22px}
+.bar{display:grid;grid-template-columns:116px minmax(0,1fr) 104px;gap:14px;align-items:center;margin:12px 0}
+.bar .track{height:22px;background:rgba(146,171,162,.12);border-radius:2px;overflow:hidden}
+.bar .fill{height:100%;width:0;background:var(--lilac);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar.best .fill{background:var(--gold)}
+.bar output{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.note{font-size:.88rem;color:var(--mute);margin:18px 0 0;max-width:80ch}
+.note a{text-underline-offset:3px}
+
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.skills h3{font-size:1.05rem;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.skills h3 i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.skills ul{list-style:none;margin:0;padding:0}
+.skills li{padding:5px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.skills li em{color:var(--mute);font-style:normal;font-size:.85rem}
+
+/* notes + repos */
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list a,.list .title{font-family:"Bricolage Grotesque",sans-serif;font-weight:500;font-size:1.15rem;text-decoration:none}
+.list a:hover{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+.list p{margin:4px 0 0;color:var(--mute);font-size:.95rem}
+.list .meta{color:var(--mute);font-size:.9rem;white-space:nowrap}
+.repos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.repo{border:1px solid var(--line);border-radius:4px;padding:16px;text-decoration:none;display:flex;flex-direction:column;gap:6px;background:var(--board-2)}
+.repo:hover{border-color:var(--mute)}
+.repo b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem}
+.repo span{color:var(--mute);font-size:.9rem}
+.repo small{color:var(--mute);margin-top:auto;padding-top:8px}
+
+/* timeline */
+.tl{list-style:none;margin:0;padding:0 0 0 22px;border-left:1px solid var(--line)}
+.tl li{position:relative;padding:0 0 26px}
+.tl li::before{content:"";position:absolute;left:-28px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--board);border:2px solid var(--gold)}
+.tl b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.1rem;font-weight:500}
+.tl span{color:var(--mute);font-size:.95rem}
+
+/* contact */
+.contact h2{margin-bottom:12px}
+footer{padding:32px 0 48px;color:var(--mute);font-size:.9rem;border-top:1px solid var(--line)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:32px;padding-top:32px}
+  .project{grid-template-columns:1fr;gap:20px}
+  .skills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .repos{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .skills,.repos{grid-template-columns:1fr}
+  .bar{grid-template-columns:84px minmax(0,1fr) 78px;gap:10px;font-size:.88rem}
+  .prec{padding:18px}
+  .list li{grid-template-columns:1fr}
+  .metrics{gap:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .bar .fill,.media video{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <a class="brand" href="#top" id="brand">Haftom</a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#precision">Benchmark</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#notes">Notes</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#background">Background</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>Embedded systems, computer vision &amp; ML.</h1>
+        <p class="lead">I'm Haftom Abrha, an Embedded Software Engineer at Harman International with 4+ years of experience in embedded C/C++, Embedded Linux and automotive systems, including LinuxPTP clock synchronisation. I hold an M.Sc. in Robotics and Automation from Warsaw University of Technology and a B.Sc. in Electrical and Computer Engineering from the University of Gondar, and I previously worked as an Assistant Lecturer in Computer Engineering. My work and interests span embedded systems, computer vision, machine learning and AI on edge devices such as NVIDIA Jetson.</p>
+        <div class="btns" id="heroLinks"></div>
+      </div>
+      <div>
+        <div class="scene">
+          <canvas id="hero" role="img" aria-label="Animated simulation of a pedestrian detector and tracker. People walk through the scene, first shown as detection boxes, then as tracks with persistent ID numbers and trails."></canvas>
+        </div>
+        <div class="metrics hero-metrics">
+          <div><b>92.1%</b><span>mAP@0.5, MOT20-02 validation</span></div>
+          <div><b>50.0%</b><span>HOTA, MOT20 tracking</span></div>
+          <div><b>88.5</b><span>FPS end-to-end, TensorRT INT8 on a T4</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section id="projects">
+      <div class="sec-head">
+        <div>
+          <h2>Projects</h2>
+          <p>The animations are simulations driven by what each project does.</p>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="Filter projects by area"></div>
+      </div>
+      <div id="projectList"></div>
+    </section>
+
+    <section id="precision">
+      <h2>One detector, five formats</h2>
+      <p class="muted">Results from the EdgeAI benchmark. Pick a metric to compare.</p>
+      <div class="prec">
+        <div class="filters" id="precFilters" role="group" aria-label="Choose a metric"></div>
+        <div id="precBars" aria-live="polite"></div>
+        <p class="note">Measured on a Google Colab Tesla T4 at 1280 × 1280, batch size 1, over 43 MOT20 validation images. These are GPU numbers, not figures for an embedded device. The full method and tables are in the <a href="https://github.com/Haftom19/EdgeAI">EdgeAI repository</a>.</p>
+      </div>
+    </section>
+
+    <section id="skills">
+      <h2 style="margin-bottom:28px">Skills</h2>
+      <div class="skills" id="skillGrid"></div>
+    </section>
+
+    <section id="notes">
+      <h2 style="margin-bottom:20px">Notes and write-ups</h2>
+      <ul class="list" id="noteList"></ul>
+    </section>
+
+    <section id="code">
+      <div class="sec-head">
+        <div>
+          <h2>Code</h2>
+          <p>Loaded live from GitHub.</p>
+        </div>
+      </div>
+      <div class="repos" id="repoGrid"><p class="muted">Loading repositories…</p></div>
+    </section>
+
+    <section id="background">
+      <h2 style="margin-bottom:28px">Background</h2>
+      <ul class="tl" id="timeline"></ul>
+    </section>
+
+    <section id="contact" class="contact">
+      <h2>Get in touch</h2>
+      <p class="muted">Open to conversations about embedded AI, vision systems and research collaboration.</p>
+      <div class="btns" id="contactLinks"></div>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> Haftom. Embedded systems · Computer vision · ML · Edge AI.</footer>
+</div>
+
+<script>
+/* ============================================================
+   EDIT THIS BLOCK. Everything on the page is generated from it.
+   Leave a link empty ("") and it simply won't be shown.
+   ============================================================ */
+const CONFIG = {
+  name: "Haftom",
+  email: "haftomabraha82@gmail.com",   // replace with your address
+  github: "Haftom19",
+  linkedin: "https://linkedin.com/in/haftom-solomon",               // full URL
+  scholar: "",                // Google Scholar / ORCID URL, optional
+  cv: "cv.pdf"                // put your PDF next to index.html
+};
+
+const LANES = {
+  embedded:    { name: "Embedded and systems", color: "#D6A84E" },
+  vision:      { name: "Computer vision",      color: "#63D9C8" },
+  ml:          { name: "ML and optimization",  color: "#A99BEA" },
+  integration: { name: "AI tools & agents",  color: "#E58A8A" }
+};
+
+/* sim: which animation to show (crowd, deepsort, formats, ptp).
+   video: optional demo clip. If it fails to load, the animation stays.
+   Numbers below come from each repository's README and results files. */
+const PROJECTS = [
+  {
+    lane: "ml", sim: "formats",
+    title: "YOLO26s edge inference benchmark",
+    problem: "A detector that is accurate in PyTorch can be too slow to deploy. How much speed does quantization buy before accuracy suffers?",
+    approach: "Exported the fine-tuned detector to ONNX and TensorRT, built INT8 with ModelOpt post-training quantization, and compared five formats on the same data and settings.",
+    metrics: [["88.5", "FPS end-to-end, INT8"], ["3.6×", "faster than PyTorch"], ["−0.003", "mAP50-95 vs FP32"]],
+    note: "Measured on a Colab Tesla T4 over 43 validation images. Not an embedded-device figure.",
+    tags: ["TensorRT", "ONNX", "INT8 PTQ", "ModelOpt"],
+    video: "",
+    repo: "https://github.com/Haftom19/EdgeAI",
+    writeup: "https://github.com/Haftom19/EdgeAI/blob/main/results/analysis/experiment_report.md"
+  },
+  {
+    lane: "vision", sim: "crowd",
+    title: "MOT20 pedestrian tracking: YOLO26s + ByteTrack",
+    problem: "Follow every pedestrian through crowds where people constantly block each other.",
+    approach: "Fine-tuned YOLO26s on MOT20 as a single-class detector, linked detections into tracks with ByteTrack, and scored the tracks with TrackEval.",
+    metrics: [["50.0%", "HOTA"], ["92.1%", "mAP@0.5"], ["85.0%", "LocA"]],
+    note: "Detection scores are on the MOT20-02 validation split. Identity association (AssA 45.1%) is the hard part in dense occlusion.",
+    tags: ["YOLO26s", "ByteTrack", "TrackEval", "MOT20"],
+    video: "https://github.com/user-attachments/assets/12cdab1c-6d0d-4aa1-b0df-62a5bdbccb2a",
+    repo: "https://github.com/Haftom19/MOT20-Pedestrian-Tracking-YOLO26s-ByteTrack"
+  },
+  {
+    lane: "embedded", sim: "ptp",
+    title: "PTPulse: Linux PTP monitoring and diagnostics",
+    problem: "When Linux machines drift out of time sync over PTP, it is hard to tell whether the cause is the network, the NIC or the configuration.",
+    approach: "An open-source C++ and Python toolkit that watches ptp4l and phc2sys, analyzes clock offset and path delay, flags sync anomalies, checks NIC hardware timestamping and PHC availability, and writes JSON diagnostic reports.",
+    metrics: [],
+    note: "Open source and in development. Aimed at embedded Linux, automotive Ethernet and TSN setups. Two-PC software-timestamping lab now; NVIDIA Jetson / PHC hardware validation on the roadmap.",
+    tags: ["C++", "Python", "LinuxPTP", "ptp4l", "phc2sys", "gPTP"],
+    video: "",
+    repo: ""
+  },
+  {
+    lane: "vision", sim: "deepsort",
+    title: "Crowd tracking with YOLOv4 + DeepSORT",
+    problem: "Track people in crowded places, the kind of task behind traffic monitoring, sports analysis and driving systems.",
+    approach: "Trained YOLOv4 and YOLOv4-tiny on MOT20, then tracked with DeepSORT, which uses a Kalman filter to predict where each person will be in the next frame.",
+    metrics: [["97.7%", "detection mAP on MOT20"]],
+    note: "",
+    tags: ["YOLOv4", "DeepSORT", "Kalman filter", "Darknet"],
+    video: "https://user-images.githubusercontent.com/81158076/204257874-506948b2-57e3-4d12-b3b1-c63b951e89f4.mp4",
+    repo: "https://github.com/Haftom19/YOLOV4-DeepSORT-tracking"
+  }  ,
+  {
+    lane: "integration", sim: "formats",
+    title: "Hermes Agent: AI agent infrastructure",
+    problem: "Running a personal AI agent reliably needs secure remote access, a hardened server and a setup that survives restarts.",
+    approach: "Self-hosted Hermes Agent backend on a VPS with Tailscale private networking and desktop app integration, plus a Hetzner VPS setup and security guide. Active user of AI tools and agents including Claude Code and Muse models for engineering workflows.",
+    metrics: [],
+    note: "Personal infrastructure projects, documented for reproducibility.",
+    tags: ["AI agents", "Hermes", "Claude Code", "VPS", "Tailscale", "Automation"],
+    video: "",
+    repo: "https://github.com/Haftom19/hermes-vps-setup"
+  }
+];
+
+/* Real numbers from EdgeAI/results/analysis (end-to-end, Tesla T4, 1280x1280, batch 1). */
+const PREC = {
+  labels: ["PyTorch FP32", "ONNX FP32", "TRT FP32", "TRT FP16", "TRT INT8"],
+  best: { lat: 4, fps: 4, acc: 0 },
+  metrics: {
+    lat: { name: "Latency",          unit: "ms",    dec: 1, vals: [40.498, 42.494, 35.550, 16.453, 11.300] },
+    fps: { name: "Throughput",       unit: "FPS",   dec: 1, vals: [24.693, 23.533, 28.129, 60.780, 88.499] },
+    acc: { name: "Accuracy (mAP50-95)", unit: "",   dec: 3, vals: [0.66532, 0.66532, 0.66532, 0.66469, 0.66244] }
+  }
+};
+
+const SKILLS = {
+  embedded:    ["C and C++", "Embedded Linux and Yocto", "RTOS and bare-metal firmware", "CAN, LIN, Ethernet, gPTP", "LinuxPTP: ptp4l and phc2sys"],
+  vision:      ["Pedestrian detection (YOLOv4, YOLO26)", "Multi-object tracking (DeepSORT, ByteTrack)", "MOT20 and TrackEval", "Training and validation with Ultralytics"],
+  ml:          ["Python and Jupyter", "PyTorch to ONNX to TensorRT", "INT8 post-training quantization", "Pruning, distillation, TFLite", "CUDA C++ <em>(learning)</em>"],
+  integration: ["NVIDIA Jetson and Raspberry Pi", "AI agents and LLM tools (Claude Code, Muse, Hermes Agent)", "Agent workflows, MCP and automation", "Cloud-to-edge deployment", "Benchmarking latency and accuracy"]
+};
+
+const NOTES = [
+  { title: "EdgeAI experiment report", text: "Accuracy, latency, throughput, memory and file size for five formats, with the method behind them.", url: "https://github.com/Haftom19/EdgeAI/blob/main/results/analysis/experiment_report.md", meta: "Report" },
+  { title: "ML optimization for embedded systems", text: "A tutorial on quantization, pruning, knowledge distillation, TFLite, TensorRT and ONNX.", url: "", meta: "Tutorial" }
+];
+
+const TIMELINE = [
+  { title: "Embedded Software Engineer, Harman International (2022–present)", sub: "Embedded C/C++, Embedded Linux, STM32/STM8, RTOS, Ethernet/CAN, LinuxPTP clock synchronisation, Python automation, GoogleTest/GMock" },
+  { title: "M.Sc. Robotics and Automation, Warsaw University of Technology", sub: "" },
+  { title: "Software training, 42 Wolfsburg", sub: "" },
+  { title: "B.Sc. Electrical and Computer Engineering, University of Gondar", sub: "Thesis: microcontroller-based vehicle lock control for drunk drivers" }
+];
+
+/* ============================================================
+   Page code
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isSet = v => v && !/^YOUR_/.test(v) && !/example\.com/.test(v);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+document.title = `${CONFIG.name} | Embedded systems, computer vision and ML`;
+$("#brand").textContent = CONFIG.name;
+$("#year").textContent = new Date().getFullYear();
+
+/* ---- links ---- */
+function linkSet() {
+  const l = [];
+  if (CONFIG.cv) l.push(["CV", CONFIG.cv, true]);
+  if (isSet(CONFIG.github)) l.push(["GitHub", `https://github.com/${CONFIG.github}`]);
+  if (CONFIG.linkedin) l.push(["LinkedIn", CONFIG.linkedin]);
+  if (CONFIG.scholar) l.push(["Scholar", CONFIG.scholar]);
+  if (isSet(CONFIG.email)) l.push(["Email", `mailto:${CONFIG.email}`]);
+  return l;
+}
+const btn = (t, h, dl, primary) => `<a class="btn${primary ? " primary" : ""}" href="${esc(h)}"${dl ? " download" : ""}>${esc(t)}</a>`;
+$("#heroLinks").innerHTML = btn("See projects", "#projects", false, true) + linkSet().map(l => btn(l[0], l[1], l[2])).join("");
+$("#contactLinks").innerHTML = linkSet().map((l, i) => btn(l[0], l[1], l[2], i === 0 && !l[2])).join("");
+
+/* ---- projects ---- */
+const filters = $("#filters");
+let activeLane = "all";
+function chip(key, label, color) {
+  return `<button class="chip" type="button" data-lane="${key}" aria-pressed="${key === activeLane}">${color ? `<i style="--c:${color}"></i>` : ""}${label}</button>`;
+}
+const usedLanes = Object.keys(LANES).filter(k => PROJECTS.some(p => p.lane === k));
+filters.innerHTML = chip("all", "All") + usedLanes.map(k => chip(k, LANES[k].name, LANES[k].color)).join("");
+filters.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  activeLane = b.dataset.lane;
+  filters.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll(".project").forEach(p => p.hidden = !(activeLane === "all" || p.dataset.lane === activeLane));
+});
+
+$("#projectList").innerHTML = PROJECTS.map(p => {
+  const lane = LANES[p.lane];
+  const media = `<canvas data-sim="${p.sim}" role="img" aria-label="Animated simulation for ${esc(p.title)}"></canvas>` +
+    (p.video ? `<video src="${esc(p.video)}" muted loop playsinline preload="none" aria-label="Demo of ${esc(p.title)}"></video>` : "");
+  const links = [p.repo && ["Code", p.repo], p.writeup && ["Write-up", p.writeup]].filter(Boolean)
+    .map(l => `<a href="${esc(l[1])}">${l[0]}</a>`).join("");
+  return `<article class="project" data-lane="${p.lane}">
+    <div class="media">${media}</div>
+    <div>
+      <div class="lane"><i style="--c:${lane.color}"></i>${lane.name}</div>
+      <h3>${esc(p.title)}</h3>
+      <dl><dt>Problem</dt><dd>${esc(p.problem)}</dd><dt>Approach</dt><dd>${esc(p.approach)}</dd></dl>
+      ${p.metrics.length ? `<div class="metrics">${p.metrics.map(m => `<div><b>${esc(m[0])}</b><span>${esc(m[1])}</span></div>`).join("")}</div>` : ""}
+      ${p.note ? `<p class="pnote">${esc(p.note)}</p>` : ""}
+      <ul class="tags">${p.tags.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      ${links ? `<div class="plinks">${links}</div>` : ""}
+    </div>
+  </article>`;
+}).join("");
+
+/* ---- precision chart ---- */
+const precF = $("#precFilters"), precB = $("#precBars");
+let precKey = "fps";
+precF.innerHTML = Object.entries(PREC.metrics).map(([k, m]) =>
+  `<button class="chip" type="button" data-k="${k}" aria-pressed="${k === precKey}">${m.name}</button>`).join("");
+precB.innerHTML = PREC.labels.map(l =>
+  `<div class="bar"><span>${l}</span><div class="track"><div class="fill"></div></div><output></output></div>`).join("");
+function paintPrec() {
+  const m = PREC.metrics[precKey], max = Math.max(...m.vals);
+  precB.querySelectorAll(".bar").forEach((row, i) => {
+    row.classList.toggle("best", i === PREC.best[precKey]);
+    row.querySelector(".fill").style.width = (m.vals[i] / max * 100) + "%";
+    row.querySelector("output").textContent = `${m.vals[i].toFixed(m.dec)} ${m.unit}`.trim();
+  });
+}
+precF.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  precKey = b.dataset.k;
+  precF.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  paintPrec();
+});
+requestAnimationFrame(() => requestAnimationFrame(paintPrec));
+
+/* ---- skills, notes, timeline ---- */
+$("#skillGrid").innerHTML = Object.entries(LANES).map(([k, v]) =>
+  `<div><h3><i style="--c:${v.color}"></i>${v.name}</h3><ul>${(SKILLS[k] || []).map(s => `<li>${s}</li>`).join("")}</ul></div>`).join("");
+$("#noteList").innerHTML = NOTES.map(n =>
+  `<li><div>${n.url ? `<a href="${esc(n.url)}">${esc(n.title)}</a>` : `<span class="title">${esc(n.title)}</span>`}<p>${esc(n.text)}</p></div><span class="meta">${esc(n.meta)}</span></li>`).join("");
+$("#timeline").innerHTML = TIMELINE.map(t => `<li><b>${esc(t.title)}</b>${t.sub ? `<span>${esc(t.sub)}</span>` : ""}</li>`).join("");
+
+/* ---- GitHub repos ---- */
+(async function loadRepos() {
+  const el = $("#repoGrid");
+  if (!isSet(CONFIG.github)) { el.innerHTML = `<p class="muted">Set your GitHub username in CONFIG to list repositories here.</p>`; return; }
+  try {
+    const r = await fetch(`https://api.github.com/users/${encodeURIComponent(CONFIG.github)}/repos?per_page=100&sort=pushed`);
+    if (!r.ok) throw new Error(r.status);
+    const repos = (await r.json())
+      .filter(x => !x.fork && !x.archived && x.name.toLowerCase() !== CONFIG.github.toLowerCase())
+      .sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at)).slice(0, 6);
+    if (!repos.length) { el.innerHTML = `<p class="muted">No public repositories yet.</p>`; return; }
+    el.innerHTML = repos.map(x => `<a class="repo" href="${esc(x.html_url)}"><b>${esc(x.name)}</b><span>${esc(x.description || "No description yet.")}</span><small>${esc(x.language || "")}${x.stargazers_count ? ` · ${x.stargazers_count} stars` : ""}</small></a>`).join("");
+  } catch (e) {
+    el.innerHTML = `<p class="muted">Couldn't load repositories right now. <a href="https://github.com/${encodeURIComponent(CONFIG.github)}">Open GitHub</a>.</p>`;
+  }
+})();
+
+/* ============================================================
+   Simulations. Each draws one frame: sim(ctx, width, height, seconds)
+   ============================================================ */
+const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+const SANS = "'Instrument Sans',system-ui,sans-serif";
+const PAL = ["#63D9C8", "#D6A84E", "#A99BEA", "#E58A8A", "#7FB8F0", "#9BD36F"];
+const COL = { embedded: "#D6A84E", vision: "#63D9C8", ml: "#A99BEA", integration: "#E58A8A" };
+
+function prep(c) {
+  const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0);
+  return [x, r.width, r.height];
+}
+function grid(x, w, h) {
+  x.fillStyle = "#0A211E"; x.fillRect(0, 0, w, h);
+  x.strokeStyle = "rgba(146,171,162,.12)"; x.lineWidth = 1; x.beginPath();
+  for (let i = 0; i < w; i += 24) { x.moveTo(i + .5, 0); x.lineTo(i + .5, h); }
+  for (let j = 0; j < h; j += 24) { x.moveTo(0, j + .5); x.lineTo(w, j + .5); }
+  x.stroke();
+}
+function label(x, s, px, py, col, size, align) {
+  x.font = `600 ${size || 12}px ${SANS}`; x.fillStyle = col || "#92ABA2"; x.textAlign = align || "start"; x.fillText(s, px, py); x.textAlign = "start";
+}
+function person(x, cx, base, bh) {
+  const bw = bh * .34;
+  x.fillStyle = "rgba(232,239,231,.16)";
+  x.beginPath(); x.arc(cx, base - bh + bh * .09, bh * .09, 0, 7); x.fill();
+  x.beginPath();
+  if (x.roundRect) x.roundRect(cx - bw / 2, base - bh * .78, bw, bh * .78, bw * .3); else x.rect(cx - bw / 2, base - bh * .78, bw, bh * .78);
+  x.fill();
+}
+function bbox(x, cx, base, bh, text, col, dash) {
+  const bw = bh * .5, l = cx - bw / 2, t = base - bh - 4;
+  x.strokeStyle = col; x.lineWidth = 1.5; x.setLineDash(dash ? [4, 3] : []);
+  x.strokeRect(l, t, bw, bh + 6); x.setLineDash([]);
+  if (!text) return;
+  x.font = `600 11px ${SANS}`;
+  const tw = x.measureText(text).width + 8;
+  x.fillStyle = col; x.fillRect(l, t - 16, tw, 16);
+  x.fillStyle = "#0A211E"; x.fillText(text, l + 4, t - 4);
+}
+
+/* ---- pedestrians: detection, then tracking with persistent IDs ---- */
+const CROWD = [[.05, 26, 0], [.22, -20, 1], [.4, 18, 2], [.58, -28, 0], [.74, 22, 1], [.9, -16, 2], [.3, -24, 2], [.66, 14, 0]];
+function walker(i, w, h, t) {
+  const [f, v, row] = CROWD[i], s = w / 640, span = w + 120;
+  return {
+    cx: (((f * w + v * s * t) % span) + span) % span - 60, v: v * s, row,
+    bh: h * (.2 + row * .07), base: h * (.5 + row * .13) + Math.sin(t * 6 + i) * 1.2
+  };
+}
+function crowd(x, w, h, t, mode) {
+  grid(x, w, h);
+  const st = CROWD.map((_, i) => walker(i, w, h, t));
+  st.forEach((a, i) => { a.occ = st.some((b, j) => j !== i && b.row > a.row && Math.abs(a.cx - b.cx) < b.bh * .3); a.conf = a.occ ? .31 : .9 + .05 * Math.sin(t * 1.3 + i * 2); });
+  const tracking = mode === "deepsort" || (t % 14) >= 6;
+  [...st.keys()].sort((a, b) => st[a].row - st[b].row).forEach(i => {
+    const a = st[i]; person(x, a.cx, a.base, a.bh);
+    if (mode === "deepsort") {
+      bbox(x, a.cx, a.base, a.bh, `id ${i + 1}`, "#63D9C8", false);
+      x.globalAlpha = .55; bbox(x, a.cx + a.v * .7, a.base, a.bh, "", "#D6A84E", true); x.globalAlpha = 1;
+    } else if (!tracking) {
+      if (a.conf >= .5) bbox(x, a.cx, a.base, a.bh, a.conf.toFixed(2), "#63D9C8", false);
+    } else {
+      const col = PAL[i % PAL.length];
+      x.strokeStyle = col; x.lineWidth = 2; x.globalAlpha = .7; x.beginPath(); x.moveTo(a.cx, a.base);
+      let px = a.cx;
+      for (let k = 1; k <= 12; k++) {
+        const p = walker(i, w, h, t - k * .15); if (Math.abs(p.cx - px) > w / 3) break;
+        x.lineTo(p.cx, p.base); px = p.cx;
+      }
+      x.stroke(); x.globalAlpha = 1;
+      bbox(x, a.cx, a.base, a.bh, `id ${i + 1}`, col, a.conf < .5);
+    }
+  });
+  const n = st.filter(a => a.cx > 0 && a.cx < w && (tracking || a.conf >= .5)).length;
+  label(x, mode === "deepsort" ? "detect + Kalman prediction" : tracking ? "tracking" : "detecting", 12, 20, "#E8EFE7");
+  label(x, `${n} ${tracking ? "tracks" : "detections"}`, w - 12, 20, "#92ABA2", 12, "end");
+  label(x, "simulated scene", 12, h - 12, "#92ABA2", 11);
+}
+
+/* ---- five formats racing, using the real FPS numbers ---- */
+function formats(x, w, h, t) {
+  grid(x, w, h);
+  const names = ["PyTorch", "ONNX", "TRT FP32", "TRT FP16", "TRT INT8"], fps = [24.69, 23.53, 28.13, 60.78, 88.50];
+  const tt = t % 8, top = 38, rh = (h - top - 14) / 5, lw = 74, bx = lw + 16, bw = Math.max(40, w - bx - 74);
+  label(x, `frames processed in ${tt.toFixed(1)} s`, 12, 22, "#92ABA2", 12);
+  names.forEach((n, i) => {
+    const y = top + i * rh, bh = Math.min(16, rh * .5), by = y + (rh - bh) / 2, p = (tt * fps[i] / 45) % 1;
+    label(x, n, 12, by + bh - 3, i === 4 ? "#E8EFE7" : "#92ABA2", 12);
+    x.fillStyle = "rgba(146,171,162,.12)"; x.fillRect(bx, by, bw, bh);
+    x.fillStyle = i === 4 ? COL.embedded : COL.ml; x.fillRect(bx, by, bw * p, bh);
+    label(x, String(Math.floor(tt * fps[i])), w - 12, by + bh - 3, i === 4 ? "#D6A84E" : "#92ABA2", 12, "end");
+  });
+}
+
+/* ---- PTP servo: stepping -> frequency adj (slew) -> locked -> jump -> unstable -> relock ---- */
+function ptp(x, w, h, t) {
+  grid(x, w, h);
+  const T = 16, tt = t % T, px = 16, pw = w - 32, py = 52, ph = h - 118, zero = py + ph * .5;
+  // offset in ns, piecewise by servo phase (deterministic, precise state timing)
+  const off = s => {
+    if (s < 1)   return 2400000 - 180000 * s;                                   // s0 unlocked, large offset
+    if (s < 1.15) return 2400000 - 180000 + (45000 - 2220000) * (s - 1) / .15;  // s1 stepping clock (jump)
+    if (s < 5)   return 45000 * Math.exp(-(s - 1.15) / .85) * Math.cos((s - 1.15) * 2.2) + 18 * Math.sin(s * 31); // s2 freq adj / slewing
+    if (s < 9)   return 22 * Math.sin(s * 37) + 13 * Math.sin(s * 23.7 + 1);    // s2 locked, ±35 ns
+    if (s < 9.15) return 8500 * (s - 9) / .15;                                  // disturbance: offset jump
+    if (s < 12.5) return 8500 * Math.exp(-(s - 9.15) / .8) * Math.cos((s - 9.15) * 3.1) + 60 * Math.sin(s * 29); // unstable, re-adj
+    return 20 * Math.sin(s * 35) + 12 * Math.sin(s * 21.3);                    // locked again
+  };
+  const phase = s =>
+    s < 1 ? ["s0 · unlocked", "#E58A8A", "freq +0 ppb"] :
+    s < 1.15 ? ["s1 · stepping clock", "#D6A84E", "clock stepped"] :
+    s < 5 ? ["s2 · freq adj · slewing", "#D6A84E", `freq ${Math.round(-4200 * Math.exp(-(s-1.15)/1.2))} ppb`] :
+    s < 9 ? ["s2 · locked", "#63D9C8", `freq ${Math.round(38 + 6*Math.sin(s*2))} ppb`] :
+    s < 9.15 ? ["offset jump!", "#E58A8A", "disturbance"] :
+    s < 12.5 ? ["unstable · re-adjusting", "#E58A8A", `freq ${Math.round(-2600 * Math.exp(-(s-9.15)/1.1))} ppb`] :
+    ["s2 · locked", "#63D9C8", `freq ${Math.round(41 + 5*Math.sin(s*2))} ppb`];
+  // symlog scale so ms stepping and ns lock are both visible
+  const Y = v => zero - Math.sign(v) * Math.log10(1 + Math.abs(v)) / Math.log10(1 + 2400000) * ph * .46;
+  x.strokeStyle = "rgba(146,171,162,.45)"; x.lineWidth = 1; x.setLineDash([4, 4]);
+  x.beginPath(); x.moveTo(px, zero); x.lineTo(px + pw, zero); x.stroke(); x.setLineDash([]);
+  label(x, "0", px, zero - 4, "#92ABA2", 10);
+  label(x, "+2.4 ms", px, py + 4, "#92ABA2", 10);
+  label(x, "-2.4 ms", px, py + ph, "#92ABA2", 10);
+  x.strokeStyle = "#D6A84E"; x.lineWidth = 2; x.beginPath();
+  for (let s = 0; s <= tt; s += .015) { const X = px + pw * s / T, Yv = Y(off(s)); s ? x.lineTo(X, Yv) : x.moveTo(X, Yv); }
+  x.stroke();
+  const cur = off(tt), [state, col, freq] = phase(tt);
+  x.fillStyle = col; x.beginPath(); x.arc(px + pw * tt / T, Y(cur), 4.5, 0, 7); x.fill();
+  // header: precise clock + master source
+  label(x, "ptp4l · eth0 SLAVE · clock /dev/ptp0 (PHC)", 12, 20, "#E8EFE7", 12);
+  label(x, "master: GM 001b21.fffe.3a4b5c · prio1 128", 12, 37, "#92ABA2", 11);
+  label(x, "offsetFromMaster", w - 12, 20, "#92ABA2", 12, "end");
+  label(x, `meanPathDelay ${Math.round(12480 + 90*Math.sin(tt*3))} ns`, w - 12, 37, "#92ABA2", 11, "end");
+  // footer: live offset + servo state + freq
+  const fmt = v => Math.abs(v) >= 1000000 ? (v/1000000).toFixed(2) + " ms" : Math.abs(v) >= 1000 ? (v/1000).toFixed(1) + " µs" : Math.round(v) + " ns";
+  x.font = `700 ${Math.max(12, Math.min(15, w / 26))}px ${MONO}`; x.fillStyle = col;
+  x.fillText(`${fmt(cur)}  ${state}`, 12, h - 26);
+  label(x, freq, w - 12, h - 26, "#92ABA2", 11, "end");
+  label(x, "simulated servo trace · phc2sys: /dev/ptp0 → CLOCK_REALTIME", 12, h - 10, "#92ABA2", 11);
+}
+
+const sims = {
+  hero: (x, w, h, t) => crowd(x, w, h, t, "auto"),
+  crowd: (x, w, h, t) => crowd(x, w, h, t, "auto"),
+  deepsort: (x, w, h, t) => crowd(x, w, h, t, "deepsort"),
+  formats, ptp
+};
+
+/* ---- run only what's on screen ---- */
+const items = [];
+const seen = new IntersectionObserver(es => es.forEach(e => {
+  const it = e.target._it; it.vis = e.isIntersecting;
+  if (e.isIntersecting && reduce) paint(it, 3);
+}), { threshold: .1 });
+function paint(it, t) { const [x, w, h] = prep(it.c); it.fn(x, w, h, t); }
+function register(c, fn) { const it = { c, fn, vis: false }; c._it = it; items.push(it); seen.observe(c); }
+const heroCanvas=$("#hero"); if(heroCanvas) register(heroCanvas, sims.hero);
+document.querySelectorAll("canvas[data-sim]").forEach(c => register(c, sims[c.dataset.sim]));
+if (reduce) addEventListener("resize", () => items.forEach(it => it.vis && paint(it, 3)));
+else requestAnimationFrame(function loop(ms) { items.forEach(it => it.vis && paint(it, ms / 1000)); requestAnimationFrame(loop); });
+
+/* ---- demo videos: play on screen, replace the simulation once playing ---- */
+const vids = document.querySelectorAll(".media video");
+vids.forEach(v => v.addEventListener(reduce ? "loadeddata" : "playing", () => { v.style.opacity = 1; }));
+if (reduce) vids.forEach(v => { v.controls = true; v.preload = "metadata"; });
+else {
+  const vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .4 });
+  vids.forEach(v => vio.observe(v));
+}
+</script>
+</body>
+</html>
